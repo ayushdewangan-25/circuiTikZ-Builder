@@ -226,6 +226,7 @@ const TEMPLATE_SETTINGS = {
   dabgan: { gridStep: 0.25, crossStyle: 'gap' },
   ctrlsps: { gridStep: 0.25, style: 'european', crossStyle: 'gap' },
   foc: { gridStep: 0.25 },
+  dabconv: { gridStep: 0.25, style: 'european', crossStyle: 'gap' },
 };
 
 // 1Φ single-stage AC-DC converter built with GaN switches.
@@ -266,6 +267,45 @@ TEMPLATES.dabgan = [
   ['wire', [12, 4], [12, 7.5], { cross: 'over' }],
   ['text', [18, 2], { label: '$+$' }],
   ['text', [18, 9], { label: '$-$' }],
+];
+
+// Dual active bridge (DAB) DC-DC converter: two MOSFET full bridges around a transformer.
+TEMPLATES.dabconv = [
+  ['sV', [1, 4], [1, 5.25]],
+  ['wire', [1, 1], [1, 4]], ['wire', [1, 5.25], [1, 8.25]],
+  ['wire', [1, 1], [5, 1]], ['wire', [1, 8.25], [5, 8.25]],
+  ['mosd', [3, 1.5], [3, 2.75]], ['mosd', [5, 1.5], [5, 2.75]],
+  ['mosd', [3, 6.5], [3, 7.75]], ['mosd', [5, 6.5], [5, 7.75]],
+  ['wire', [3, 2.75], [3, 6.5]], ['wire', [5, 2.75], [5, 6.5]],
+  ['wire', [3, 1], [3, 1.5]], ['wire', [5, 1], [5, 1.5]],
+  ['wire', [3, 7.75], [3, 8.25]], ['wire', [5, 7.75], [5, 8.25]],
+  // These cross a bridge leg without connecting; the gap goes in the horizontal wire.
+  ['wire', [6, 3.25], [3, 3.25], { cross: 'under' }],
+  ['wire', [10, 6], [14, 6], { cross: 'under' }],
+  ['L', [6, 3.25], [8, 3.25], { label: 'L' }],
+  ['wire', [8, 3.25], [9, 4.1], { via: [{ x: 9, y: 3.25 }] }],
+  ['wire', [5, 6], [9, 6]],
+  ['xfmr', [9, 4.1]],
+  ['wire', [9, 5.1], [9, 6]], ['wire', [10, 5.1], [10, 6]],
+  ['wire', [12, 3.25], [10, 4.1], { via: [{ x: 10, y: 3.25 }] }],
+  ['text', [9.5, 5.5], { label: '$n:1$' }],
+  ['varrow', [8.4, 4], [8.4, 5], { label: 'v_{\\mathrm{pri}}', color: 'green', flip: true }],
+  ['varrow', [10.6, 4], [10.6, 5], { label: 'v_{\\mathrm{sec}}', color: 'green' }],
+  ['mosd', [12, 1.5], [12, 2.75]], ['mosd', [14, 1.5], [14, 2.75]],
+  ['mosd', [12, 6.5], [12, 7.75]], ['mosd', [14, 6.5], [14, 7.75]],
+  ['wire', [12, 2.75], [12, 6.5]], ['wire', [14, 2.75], [14, 6.5]],
+  ['wire', [14, 1], [14, 1.5]], ['wire', [14, 7.75], [14, 8.25]],
+  ['wire', [14, 1], [12, 1.5], { via: [{ x: 12, y: 1 }] }],
+  ['wire', [12, 7.75], [14, 8.25], { via: [{ x: 12, y: 8.25 }] }],
+  ['wire', [14, 1], [16, 1]], ['wire', [16, 8.25], [14, 8.25]],
+  ['wire', [16, 1], [18, 1]], ['wire', [16, 8.25], [18, 8.25]],
+  ['C', [16, 8.25], [16, 1], { label: 'C_o' }],
+  ['varrow', [17, 2], [17, 7.25]],
+  ['text', [18, 2], { label: '$+$' }],
+  ['text', [18, 7.25], { label: '$-$' }],
+  ['ocirc', [18, 1]], ['ocirc', [18, 8.25]],
+  ...[[3, 1], [3, 8.25], [3, 3.25], [5, 6], [12, 3.25], [14, 6], [14, 8.25], [16, 8.25], [16, 1], [14, 1]]
+    .map((p) => ['circ', p]),
 ];
 
 // SPS current-control loop of the M-DAB charger.
