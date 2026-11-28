@@ -50,7 +50,7 @@ const TYPES = {
   bdscd:     { name: 'BDS Common Drain',    pic: 'fig-bds-cd',   mirror: true },
   ganbds:    { name: 'GaN BDS',             pic: 'fig-gan-bds',  mirror: true },
   ganfet:    { name: 'GaNFET',              pic: 'fig-ganfet',   mirror: true },
-  xfmr:      { name: 'Transformer',         node: true, xfmr: true, defLabel: 'n:1', key: 'x' },
+  xfmr:      { name: 'Transformer',         node: true, xfmr: true, key: 'x' },
   varrow:    { name: 'Arrow',               arrow: true, key: 'a' },
   cV:        { name: 'Dependent V source',  tikz: 'cV', prefix: 'V' },
   cI:        { name: 'Dependent I source',  tikz: 'cI', prefix: 'I' },
@@ -196,7 +196,8 @@ const TEMPLATES = {
     ['bisw', [5, 1.5], [5, 3.5]], ['wire', [5, 3.5], [5, 7.5], { cross: 'over' }], ['bisw', [5, 7.5], [5, 9.5]],
     ['wire', [3, 4], [6, 4]], ['L', [6, 4], [8, 4], { label: 'L' }], ['wire', [8, 4], [9, 4]],
     ['wire', [5, 7], [9, 7]],
-    ['xfmr', [9, 4], { label: 'n:1' }],
+    ['xfmr', [9, 5], { label: 'n:1' }],
+    ['wire', [9, 4], [9, 5]], ['wire', [10, 4], [10, 5]], ['wire', [9, 6], [9, 7]], ['wire', [10, 6], [10, 7]],
     ['varrow', [8.4, 5], [8.4, 6], { label: 'v_{\\mathrm{pri}}', color: 'green', flip: true }],
     ['varrow', [10.6, 5], [10.6, 6], { label: 'v_{\\mathrm{sec}}', color: 'green' }],
     ['wire', [10, 4], [12, 4]],
@@ -229,7 +230,8 @@ const TEMPLATE_SETTINGS = {
 
 // 1Φ single-stage AC-DC converter built with GaN switches.
 TEMPLATES.dabgan = [
-  ['xfmr', [9, 4], { label: 'n:1' }],
+  ['xfmr', [9, 5], { label: 'n:1' }],
+  ['wire', [9, 4], [9, 5]], ['wire', [10, 4], [10, 5]], ['wire', [9, 6], [9, 7]], ['wire', [10, 6], [10, 7]],
   ['sV', [1, 10], [1, 1]],
   ['L', [6, 4], [8, 4], { label: 'L' }],
   ['C', [16, 10], [16, 1], { label: 'C_o' }],
@@ -368,6 +370,7 @@ let state = { elements: [], nextId: 1 };
 const settings = {
   style: 'american', fullDoc: true, scale: 1, autoLabel: true, lineWidth: 1, gridStep: 1,
   alignAssist: true, crossStyle: 'none', sideWidth: 380,
+  theme: 'light',
 };
 const LINE_WIDTHS = [0.4, 0.6, 0.8, 1, 1.2];
 const LW_MIN = 0.1, LW_MAX = 5;
@@ -517,18 +520,19 @@ const PICS = {
     { k: 'ellipse', c: [0, 0], rx: 7.794, ry: 7.564 },
     { k: 'curve', p: [[-3.897, 0], [-2.728, 4.964], [-1.17, 4.964], [0, 0], [1.166, -4.963], [2.727, -4.963], [3.897, 0]] },
   ], 0)),
-  // Origin = top primary terminal; terminals at (0,0), (0,-3), (1,0), (1,-3) grid steps.
+  // Origin = top primary terminal; terminals at (0,0), (0,-1), (1,0), (1,-1) grid steps (coils only, no leads).
   'fig-transformer': { prims: [
-    { k: 'line', p: [[0, 0], [0, -60]] },
-    { k: 'line', p: [[20, 0], [20, -60]] },
-    { k: 'fill', p: rect(-2.867, -38.6, 5.733, 17.2) },
-    { k: 'fill', p: rect(17.133, -38.6, 5.733, 17.2) },
-    { k: 'line', p: [[8.853, -38.6], [8.853, -21.4]] },
-    { k: 'line', p: [[11.147, -38.6], [11.147, -21.4]] },
-    { k: 'dot', c: [-6.07, -22.546], r: 1.146 },
-    { k: 'dot', c: [26.07, -22.546], r: 1.146 },
+    { k: 'line', p: [[0, 0], [0, -20]] },
+    { k: 'line', p: [[20, 0], [20, -20]] },
+    { k: 'fill', p: rect(-2.867, -18.6, 5.733, 17.2) },
+    { k: 'fill', p: rect(17.133, -18.6, 5.733, 17.2) },
+    { k: 'line', p: [[8.853, -18.6], [8.853, -1.4]] },
+    { k: 'line', p: [[11.147, -18.6], [11.147, -1.4]] },
+    { k: 'dot', c: [-6.07, -2.546], r: 1.146 },
+    { k: 'dot', c: [26.07, -2.546], r: 1.146 },
   ] },
 };
+const XFMR_H = 1; // cm between the top and bottom terminals of a winding
 const DOT_R = 1.63;
 const RING_R = 1.222;
 const ARROW_HEAD = { len: 8.613, half: 2.308, overlap: 1.575 };
@@ -871,11 +875,11 @@ function drawElement(el, selected, ghost = false) {
     const x = el.a.x * GRID, y = el.a.y * GRID;
     const rot = el.rot || 0;
     const inner = svgNode('g', { transform: `translate(${x} ${y}) rotate(${90 * rot})` });
-    inner.innerHTML = `<rect class="hit" x="-16" y="-4" width="${GRID + 32}" height="${3 * GRID + 8}"/>`
+    inner.innerHTML = `<rect class="hit" x="-16" y="-4" width="${GRID + 32}" height="${XFMR_H * GRID + 8}"/>`
       + primsToSvg(PICS['fig-transformer'].prims);
     g.appendChild(inner);
     if (el.label) {
-      const c = rot90({ x: 0.5 * GRID, y: 3 * GRID }, rot), d = rot90({ x: 0, y: 1 }, rot);
+      const c = rot90({ x: 0.5 * GRID, y: XFMR_H * GRID }, rot), d = rot90({ x: 0, y: 1 }, rot);
       const anchor = d.x > 0.5 ? 'start' : d.x < -0.5 ? 'end' : 'middle';
       g.appendChild(svgText(x + c.x + d.x * 8, y + c.y + d.y * 14, el.label, anchor, 'lbl'));
     }
@@ -1186,7 +1190,7 @@ const canRotate = (el) => !!el.b || TYPES[el.type].xfmr || el.type === 'ground';
 
 function elPoints(e) {
   if (TYPES[e.type].xfmr) {
-    return [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 0, y: 3 }, { x: 1, y: 3 }]
+    return [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 0, y: XFMR_H }, { x: 1, y: XFMR_H }]
       .map((o) => rot90(o, e.rot || 0))
       .map((o) => ({ x: e.a.x + o.x, y: e.a.y + o.y }));
   }
@@ -1238,7 +1242,7 @@ function xfmrLabelTex(el, T, col) {
   const label = el.label?.trim();
   if (!label) return [];
   const rot = el.rot || 0;
-  const c = rot90({ x: 0.5, y: 3.05 }, rot), d = rot90({ x: 0, y: 1 }, rot);
+  const c = rot90({ x: 0.5, y: XFMR_H + 0.05 }, rot), d = rot90({ x: 0, y: 1 }, rot);
   const anchor = d.y > 0.5 ? 'north' : d.y < -0.5 ? 'south' : d.x > 0 ? 'west' : 'east';
   return [`\\node[anchor=${anchor}${col ? `, text=${col}` : ''}] at ${pt(T({ x: el.a.x + c.x, y: el.a.y + c.y }))} {${math(label)}};`];
 }
@@ -2535,7 +2539,7 @@ function rotateSelected() {
     const rot = el.rot || 0;
     if (TYPES[el.type].xfmr) {
       // Keep the transformer's centre fixed.
-      const c = rot90({ x: 0.5, y: 1.5 }, rot), c2 = rot90({ x: 0.5, y: 1.5 }, rot + 1);
+      const c = rot90({ x: 0.5, y: XFMR_H / 2 }, rot), c2 = rot90({ x: 0.5, y: XFMR_H / 2 }, rot + 1);
       const a = { x: el.a.x + c.x - c2.x, y: el.a.y + c.y - c2.y };
       if (onGrid(a)) el.a = a;
     }
@@ -2757,7 +2761,7 @@ const HINTS = {
   node: 'Click a grid point to place.',
   bipole: 'Click the start point, then the end point. Right-click / Esc cancels.',
   wire: 'Click points to draw connected wires. Right-click / Esc to stop.',
-  xfmr: 'Click the top primary terminal; terminals sit 1 cm apart horizontally and 3 cm vertically. Shift+R rotates.',
+  xfmr: 'Click the top primary terminal; the windings are 1 cm apart and 1 cm tall. Shift+R rotates.',
   signal: 'Click to start, click to add corners (right angles are added for you); double-click, Enter or right-click finishes with an arrow. Esc cancels.',
   highlight: 'Click along the current path (right angles are added for you); double-click, Enter or right-click finishes. Set colour, width, dashes and opacity in Properties. Alt+click selects a highlight lying under a wire.',
   block: 'Click to place the block centre. Set size, fill and labels in Properties; moving it drags connected signals along.',
@@ -2807,7 +2811,7 @@ function iconSvg(t) {
   } else if (t === 'text') {
     g.innerHTML = '<text class="symtext" x="0" y="5">Aa</text>';
   } else if (TYPES[t].xfmr) {
-    g.innerHTML = `<g transform="scale(0.3) translate(-20 -60)">${primsToSvg(PICS['fig-transformer'].prims)}</g>`;
+    g.innerHTML = `<g transform="scale(0.55) translate(-20 -20)">${primsToSvg(PICS['fig-transformer'].prims)}</g>`;
   } else if (TYPES[t].arrow) {
     g.innerHTML = '<line x1="-26" y1="0" x2="12" y2="0"/><path class="fill nostroke" d="M26 0 L9 -4.6 L9 4.6 Z"/>';
   } else if (TYPES[t].highlight) {
@@ -3345,6 +3349,29 @@ function openHelp() {
 }
 
 $('btn-help').addEventListener('click', openHelp);
+
+// ---- light / dark theme (light by default)
+const THEME_ICONS = {
+  moon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',
+  sun: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/>'
+    + '<path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+};
+
+function applyTheme() {
+  const dark = settings.theme === 'dark';
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  const btn = $('btn-theme');
+  btn.innerHTML = dark ? THEME_ICONS.sun : THEME_ICONS.moon;
+  btn.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
+  btn.setAttribute('aria-label', btn.title);
+  btn.setAttribute('aria-pressed', String(dark));
+}
+
+$('btn-theme').addEventListener('click', () => {
+  settings.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  applyTheme();
+  save();
+});
 $('help-close').addEventListener('click', () => helpDialog.close());
 helpDialog.addEventListener('click', (e) => { if (e.target === helpDialog) helpDialog.close(); });
 // Close on Esc explicitly; the native dialog behaviour can be suppressed by the browser's anti-abuse rules.
@@ -3868,9 +3895,27 @@ document.querySelectorAll('[data-export]').forEach((b) => {
 });
 
 // ---------------------------------------------------------------- persistence
+// Saved drawings before version 2 had a 3 cm transformer with its leads built in: turn those
+// leads into wires and move the transformer to the coil ends, so the drawing looks the same.
+function migrateTransformers() {
+  for (const x of state.elements.filter((e) => e.type === 'xfmr')) {
+    const at = (dx, dy) => {
+      const o = rot90({ x: dx, y: dy }, x.rot || 0);
+      return { x: x.a.x + o.x, y: x.a.y + o.y };
+    };
+    for (const [p, q] of [[[0, 0], [0, 1]], [[1, 0], [1, 1]], [[0, 2], [0, 3]], [[1, 2], [1, 3]]]) {
+      state.elements.push({
+        id: state.nextId++, type: 'wire', label: '', value: '', current: '', voltage: '', term: '',
+        a: at(...p), b: at(...q), ...(x.color ? { color: x.color } : {}),
+      });
+    }
+    x.a = at(0, 1);
+  }
+}
+
 function save() {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ state, settings }));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 2, state, settings }));
   } catch { /* storage full or disabled */ }
 }
 
@@ -3929,6 +3974,7 @@ function load() {
         } : {}),
       }));
     state.nextId = Math.max(0, ...state.elements.map((e) => e.id)) + 1;
+    if (!(data.version >= 2)) migrateTransformers();
   }
   const s = data.settings || {};
   if (s.style === 'american' || s.style === 'european') settings.style = s.style;
@@ -3940,6 +3986,7 @@ function load() {
   if (typeof s.alignAssist === 'boolean') settings.alignAssist = s.alignAssist;
   if (s.crossStyle in CROSS_STYLES) settings.crossStyle = s.crossStyle;
   if (Number.isFinite(s.sideWidth) && s.sideWidth >= SIDE_MIN && s.sideWidth <= 3000) settings.sideWidth = s.sideWidth;
+  if (s.theme === 'light' || s.theme === 'dark') settings.theme = s.theme;
 }
 
 // ---------------------------------------------------------------- init
@@ -3955,6 +4002,7 @@ function syncSettingsUI() {
   applyGrid();
   applyLineWidth();
   applySideWidth();
+  applyTheme();
 }
 
 load();

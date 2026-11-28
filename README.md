@@ -29,6 +29,7 @@ You can also host the folder on any static web server, such as GitHub Pages.
 - **Copy and paste:** `Ctrl`+`C` / `Ctrl`+`X` / `Ctrl`+`V`. A paste lands at the mouse pointer, or 1 cm down-right of the previous one if the pointer hasn't moved. `Ctrl`+drag a part to drop a copy of it, as in Simulink. Copying a group box copies everything inside it, and numbered labels (`R_1`, `C_2`, …) get the next free number.
 - **Zoom:** buttons, `Ctrl` + mouse wheel or trackpad pinch, keyboard shortcuts, and *Fit* (or `Space`) to show the whole circuit.
 - **Resizable side panel:** drag the edge between the canvas and the right-hand panel (Properties, Output settings, LaTeX code) to make it wider or narrower; double-click the edge to reset. The width is remembered.
+- **Dark mode:** the sun/moon button in the top bar switches between light and dark (light is the default). Your choice is remembered. The canvas stays white like paper, so the preview always matches the exported and printed diagram.
 
 ### Components
 | Group | Components |
@@ -127,7 +128,7 @@ and paste the code where you want the figure, for example inside a `figure` envi
 
 - **Image exports:** PDF/SVG/PNG/JPG exports are drawn from the on-screen preview. Fonts and label spacing are close to, but not the same as, the LaTeX output. For exact typesetting, compile the `.tex`.
 - **Wire following:** only wires that end exactly on a terminal follow a moved part. A wire that a terminal merely sits on part-way along (a T-junction) stays where it is.
-- **Transformer:** its terminals are fixed at 1 cm × 3 cm on the grid, so it can be rotated but not resized.
+- **Transformer:** it is drawn as the two coils only (1 cm × 1 cm between terminals, no label by default); connect it with wires. Its terminals are tied to the grid, so it can be rotated but not resized. Drawings saved before this change are converted automatically (the old built-in leads become wires), so they look the same.
 - **Older saved circuits:** PID blocks are converted to plain blocks, and VCC/VEE nodes (no longer available) are dropped when the page loads.
 - **Editing the code:** the editor reads back the code it writes (circuitikz paths, the custom `pic`s, arrows, signals, blocks, highlights, nodes and labels). Statements it doesn't recognise are listed under the code and skipped. A part's label nodes are tied to the part by position, so if you move a part's main line but not its label, the label stays where it is as a free text label. Terminal dots (`*-o`, …) come back as separate junction dots / open terminals, which look the same.
 
